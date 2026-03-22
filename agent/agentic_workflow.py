@@ -1,6 +1,6 @@
 from utils.model_loader import ModelLoader
-from prompt_library.propt import SYSTEM_PROMPT,
-from langgraph.graph import StateGraph,  MessageGraph, START, END
+from prompt_library.propt import SYSTEM_PROMPT
+from langgraph.graph import StateGraph,  MessagesState, START, END
 from langgraph.prebuilt import ToolNode, tools_condition
 # from tools.weather_info_tool import WeatherInfoTool
 # from tools.place_search_tool import PlaceSearchTool
@@ -16,12 +16,15 @@ class GraphBuilder:
 
     def __init__(self):
         pass
+        self.system_prompt = SYSTEM_PROMPT
 
-
-    def agentic_function(sel):
-        pass
-       
-
+      
+    def agentic_function(self, state: MessagesState):
+        """Main agent function""""
+        user_questioin = state["messages"]
+        input_question = [self.system_prompt] + user_questioin
+        response = self.llm_with_tools.invoke(input_question)
+        return {"messages": [response]}
     def build_graph(self):
         graph_builder= StateGraph(MessagesState)
         graph_builder.add_node("agent", self.agentic_function)
